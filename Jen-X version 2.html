@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JEN - X STEM AI GH </title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Inter, Arial, sans-serif
+        }
+
+        body {
+            background: #050505;
+            color: white;
+            height: 100vh;
+            overflow: hidden
+        }
+
+        .grid {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-image: linear-gradient(rgba(255, 255, 255, .06) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .06) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 8s linear infinite
+        }
+
+        @keyframes gridMove {
+            from {
+                background-position: 0 0
+            }
+
+            to {
+                background-position: 50px 50px
+            }
+        }
+
+        .wrap {
+            position: relative;
+            z-index: 1;
+            height: 100vh;
+            display: flex;
+            flex-direction: column
+        }
+
+        /* HEADER - NO HIDING */
+        header {
+            height: 72px;
+            flex-shrink: 0;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            padding: 0 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, .08);
+            background: rgba(0, 0, 0, .65);
+            backdrop-filter: blur(8px)
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            white-space: nowrap;
+            text-align: center
+        }
+
+        .logo span {
+            color: #8ab4ff
+        }
+
+        button {
+            cursor: pointer;
+            border: 1px solid #333;
+            background: #111;
+            color: white;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            white-space: nowrap
+        }
+
+        button:hover {
+            background: #222
+        }
+
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            padding: 0
+        }
+
+        #backBtn {
+            display: none
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            min-height: 0
+        }
+
+        #sidebar {
+            display: none;
+            width: 92px;
+            border-right: 1px solid #222;
+            padding: 12px 8px;
+            flex-direction: column;
+            gap: 10px;
+            background: rgba(0, 0, 0, .7)
+        }
+
+        #sidebar.show {
+            display: flex
+        }
+
+        .mini {
+            padding: 10px 4px;
+            text-align: center;
+            border: 1px solid #333;
+            border-radius: 12px;
+            font-size: 11px;
+            background: #111;
+            cursor: pointer
+        }
+
+        .mini.active {
+            background: white;
+            color: black;
+            font-weight: 700
+        }
+
+        .mini small {
+            display: block;
+            font-size: 9px;
+            opacity: .7;
+            margin-top: 2px
+        }
+
+        /* CENTER - MASTER FREE */
+        .center {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 28px 20px 10px;
+            overflow-y: auto
+        }
+
+        .calm {
+            font-size: 13px;
+            opacity: .6;
+            margin-bottom: 20px;
+            text-align: center
+        }
+
+        /* MINI BOXES ABOVE TEXTBOX - 2 PER ROW */
+        .grid-boxes {
+            width: 100%;
+            max-width: 640px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 18px
+        }
+
+        .box {
+            background: rgba(17, 17, 17, .92);
+            border: 1px solid #2a2a2a;
+            border-radius: 16px;
+            padding: 16px;
+            cursor: pointer
+        }
+
+        .box:hover {
+            border-color: white
+        }
+
+        .box b {
+            font-size: 16px
+        }
+
+        .box p {
+            font-size: 12px;
+            opacity: .6;
+            margin-top: 4px
+        }
+
+        /* BIG SEARCH BAR - DOWN, NO HIDING */
+        .master-box {
+            width: 100%;
+            max-width: 680px;
+            background: #111;
+            border: 1px solid #3a3a3a;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            padding: 8px 10px;
+            gap: 8px;
+            min-height: 62px
+        }
+
+        .master-box input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: white;
+            font-size: 17px;
+            padding: 14px 8px;
+            min-width: 0
+        }
+
+        .master-box input::placeholder {
+            color: #777
+        }
+
+        .round {
+            width: 48px;
+            height: 48px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            border: 1px solid #333;
+            background: #1c1c1c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            cursor: pointer
+        }
+
+        .round.send {
+            background: rgb(19, 18, 18);
+            color: black;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .hint {
+            font-size: 12px;
+            opacity: .45;
+            margin-top: 12px;
+            text-align: center
+        }
+
+        .chat {
+            width: 100%;
+            max-width: 680px;
+            margin-top: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px
+        }
+
+        .msg {
+            background: #181818;
+            border: 1px solid #222;
+            padding: 12px;
+            border-radius: 14px;
+            font-size: 14px;
+            line-height: 1.5;
+            white-space: pre-wrap
+        }
+
+        /* BOTTOM - SOCIAL + SAFETY */
+        .bottom {
+            flex-shrink: 0;
+            padding: 14px 16px 16px;
+            border-top: 1px solid rgba(255, 255, 255, .08);
+            background: rgba(0, 0, 0, .65);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px
+        }
+
+        .social {
+            display:flex;
+            gap: 10px;
+            flex-wrap:wrap;
+            justify-content: center
+        }
+
+        .social a {
+            text-decoration: none;
+            color: white;
+            border: 1px solid #f5f0f0;
+            background: #0a0a0a;
+            padding: 9px 16px;
+            border-radius: 999px;
+            font-size: 12px;
+            display: flex;
+            gap: 7px;
+            align-items: center
+        }
+
+        .social a:hover {
+            background: #0a0a0a
+        }
+
+        .safety {
+            font-size: 11px;
+            opacity: .5;
+            text-align: center
+        }
+
+        .safety a {
+            color: #e8eaf1;
+            text-decoration: underline
+        }
+
+        .popup {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10
+        }
+
+        .popup.show {
+            display: flex
+        }
+
+        .card {
+            background: #111;
+            border: 1px solid #333;
+            border-radius: 18px;
+            padding: 22px;
+            width: 90%;
+            max-width: 340px
+        }
+
+
+
+
+
+
+
+
+        .card h3 {
+            margin-bottom: 14px
+        }
+
+        .card button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 12px;
+            background: white;
+            color: black;
+            font-weight: 600;
+            border: none
+        }
+
+        .card button.github {
+            background: #222;
+            color: white;
+            border: 1px solid #444
+        }
+
+        .close {
+            float: right;
+            cursor: pointer;
+            opacity: .7
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #222;
+            font-size: 14px;
+            gap: 10px
+        }
+
+        .setting-row button {
+            width: auto;
+            padding: 6px 10px;
+            font-size: 12px
+        }
+
+        @media(max-width:700px) {
+            .logo {
+                font-size: 16px;
+                letter-spacing: 1px
+            }
+
+            .center {
+                padding-top: 20px
+            }
+
+            .master-box {
+                min-height: 58px
+            }
+
+            .round {
+                width: 44px;
+                height: 44px
+            }
+        }
+    </style>
+</head>
+
+
+<script>
+    // MANY BRAIN TEASERS - 20 QUESTIONS
+    const brainQuestions = [
+        {q: "21. What is 12 x 12?", a: "144", explain: "12 x 12 = 144."},
+        {q: "22. What is 100 - 37?", a: "63", explain: "100 - 37 = 63."},
+        {q: "23. What is 5 squared?", a: "25", explain: "5 x 5 = 25."},
+        {q: "24. What is 10% of 500?", a: "50", explain: "500 / 10 = 50."},
+        {q: "25. If x + 5 = 12, what is x?", a: "7", explain: "12 - 5 = 7."},
+        {q: "26. What is the next prime after 7?", a: "11", explain: "Prime numbers: 2,3,5,7,11..."},
+        {q: "27. What is 2 to the power of 5?", a: "32", explain: "2x2x2x2x2 = 32."},
+        {q: "28. How many degrees in a triangle?", a: "180", explain: "All triangles add to 180 degrees."},
+        {q: "29. What is 3/4 as a decimal?", a: "0.75", explain: "3 divided by 4 = 0.75."},
+        {q: "30. What is the LCM of 4 and 6?", a: "12", explain: "Multiples of 4: 4,8,12. Multiples of 6: 6,12."},
+        {q: "31. What is the HCF of 12 and 18?", a: "6", explain: "Biggest number that divides both is 6."},
+        {q: "32. Solve: 2x = 20. What is x?", a: "10", explain: "20 / 2 = 10."},
+        {q: "33. What is 15 x 4?", a: "60", explain: "15 x 4 = 60."},
+        {q: "34. What is the area of a square with side 9cm?", a: "81", explain: "Area = side x side = 9 x 9 = 81."},
+        {q: "35. What is 1/2 + 1/4?", a: "0.75", explain: "1/2 = 2/4, + 1/4 = 3/4 = 0.75."},
+        {q: "36. What is 1000 / 8?", a: "125", explain: "8 x 125 = 1000."},
+        {q: "37. If a car travels 120km in 2 hours, what is speed?", a: "60", explain: "120 / 2 = 60 km/h."},
+        {q: "38. What is the cube root of 27?", a: "3", explain: "3 x 3 x 3 = 27."},
+        {q: "39. What is 25% of 80?", a: "20", explain: "80 / 4 = 20."},
+        {q: "40. What is 9 x 9 - 1?", a: "80", explain: "81 - 1 = 80."},
+        {q: "41. What is the value of pi to 2 decimal places?", a: "3.14", explain: "Pi = 3.14159..., to 2 places = 3.14."},
+        {q: "42. How many sides does a pentagon have?", a: "5", explain: "Penta = 5."},
+        {q: "43. What is 0.5 x 0.5?", a: "0.25", explain: "1/2 x 1/2 = 1/4 = 0.25."},
+        {q: "44. If y = 3x and x = 4, what is y?", a: "12", explain: "3 x 4 = 12."},
+        {q: "45. What is 200 - 99?", a: "101", explain: "200 - 99 = 101."},
+        {q: "46. What is the perimeter of a rectangle 5cm by 3cm?", a: "16", explain: "2 x (5+3) = 16."},
+        {q: "47. What is 7 factorial? 7! = 7x6x5x4x3x2x1", a: "5040", explain: "7! = 5040."},
+        {q: "48. What is the mean of 2, 4, 6, 8?", a: "5", explain: "(2+4+6+8)=20 / 4 = 5."},
+        {q: "49. What is 1/3 of 90?", a: "30", explain: "90 / 3 = 30."},
+        {q: "50. What is 18 / 0.5?", a: "36", explain: "Dividing by 0.5 doubles it."},
+        {q: "51. What is the chemical symbol for Gold?", a: "Au", explain: "Au comes from Latin Aurum."},
+        {q: "52. What is the chemical symbol for Oxygen?", a: "O", explain: "Oxygen = O."},
+        {q: "53. What is H2SO4 commonly called?", a: "Sulphuric acid", explain: "H2SO4 is sulphuric acid."},
+        {q: "54. What planet is closest to the Sun?", a: "Mercury", explain: "Order: Mercury, Venus, Earth, Mars..."},
+        {q: "55. What force pulls us to Earth?", a: "Gravity", explain: "Gravity pulls objects down."},
+        {q: "56. What is the boiling point of water at sea level?", a: "100", explain: "Water boils at 100 degrees Celsius."},
+        {q: "57. What is the freezing point of water?", a: "0", explain: "Water freezes at 0 degrees Celsius."},
+        {q: "58. How many legs does a spider have?", a: "8", explain: "Spiders have 8 legs."},
+        {q: "59. What is the powerhouse of the cell?", a: "Mitochondria", explain: "Mitochondria makes energy."},
+        {q: "60. What gas do humans breathe out?", a: "Carbon dioxide", explain: "We breathe in oxygen, breathe out CO2."},
+        {q: "61. What is the largest planet?", a: "Jupiter", explain: "Jupiter is the biggest planet."},
+        {q: "1. I am a number. Multiply me by 3 and add 6, you get 21. What am I?", a: "5", explain: "3 x 5 = 15, 15 + 6 = 21."},
+        {q: "2. What comes next: 2, 4, 8, 16, ___ ?", a: "32", explain: "Each number doubles. 16 x 2 = 32."},
+        {q: "3. A farmer has 10 sheep. All but 7 die. How many are left?", a: "7", explain: "All but 7 die means 7 are still alive."},
+        {q: "4. What is 15% of 200?", a: "30", explain: "10% is 20, 5% is 10, total 30."},
+        {q: "5. If a train goes 60km in 1 hour, how far in 2.5 hours?", a: "150", explain: "60 x 2.5 = 150km."},
+        {q: "6. What is the chemical symbol for water?", a: "H2O", explain: "H2O = 2 Hydrogen + 1 Oxygen."},
+        {q: "7. Which planet is called the Red Planet?", a: "Mars", explain: "Mars looks red because of iron dust."},
+        {q: "8. How many sides does a hexagon have?", a: "6", explain: "Hexa = 6. Hexagon has 6 sides."},
+        {q: "9. What is the square root of 144?", a: "12", explain: "12 x 12 = 144."},
+        {q: "10. If you have 3 apples and you take away 2, how many do you have?", a: "2", explain: "You took 2, so YOU have 2. Trick question."},
+        {q: "11. What gas do plants take in for photosynthesis?", a: "Carbon dioxide", explain: "Plants take CO2 and give out oxygen."},
+        {q: "12. What is 7 x 8?", a: "56", explain: "7 x 8 = 56."},
+        {q: "13. Which is heavier: 1kg of iron or 1kg of cotton?", a: "Same", explain: "Both are 1kg, so same weight."},
+        {q: "14. What comes next: 1, 1, 2, 3, 5, 8, ___ ?", a: "13", explain: "Add last two: 5 + 8 = 13. Fibonacci."},
+        {q: "15. If today is Wednesday, what day will it be in 10 days?", a: "Saturday", explain: "7 days = Wednesday again, +3 days = Saturday."},
+        {q: "16. What is the largest organ in the human body?", a: "Skin", explain: "Skin is the largest organ."},
+        {q: "17. How many minutes are in 2.5 hours?", a: "150", explain: "2 hours = 120, 0.5 hour = 30, total 150."},
+        {q: "18. A book costs GH₵10 and a pen costs GH₵2 less than the book. How much is the pen?", a: "8", explain: "10 - 2 = 8."},
+        {q: "19. What is the opposite of 'ancient'?", a: "Modern", explain: "Ancient = very old, Modern = new."},
+        {q: "20. You are in a race and you pass the person in 2nd place. What place are you now?", a: "2nd", explain: "You take their place. You are now 2nd, not 1st."}
+
+
+    ];
+
+    let brainIndex = 0;
+    let brainScore = 0;
+
+    function openBrainTeaser() {
+        const now = new Date();
+        const hour = now.getHours();
+        const mins = now.getMinutes();
+        const isEarly = (hour >= 0 && hour < 5) || (hour === 5 && mins <= 30);
+
+        document.getElementById('brainTeaserPopup').style.display = "flex";
+
+        if (isEarly) {
+            document.getElementById('brainTimeMsg').textContent = "Open now • 12:00am - 5:30am • Don't miss the fun!";
+            document.getElementById('brainLocked').style.display = "none";
+            document.getElementById('brainContent').style.display = "block";
+            loadBrain();
+        } else {
+            document.getElementById('brainTimeMsg').textContent = "Locked • Opens at 12:00am";
+            document.getElementById('brainLocked').style.display = "block";
+            document.getElementById('brainContent').style.display = "none";
+        }
+    }
+
+    function closeBrainTeaser() {
+        document.getElementById('brainTeaserPopup').style.display = "none";
+    }
+
+    function loadBrain() {
+        document.getElementById('brainCount').textContent = "Question " + (brainIndex + 1) + " of 20";
+        document.getElementById('brainQuestion').textContent = brainQuestions[brainIndex].q;
+        document.getElementById('brainInput').value = "";
+        document.getElementById('brainResult').style.display = "none";
+        document.getElementById('brainScore').textContent = brainScore;
+    }
+
+    function checkBrain() {
+        const user = document.getElementById('brainInput').value.trim().toLowerCase();
+        const correct = brainQuestions[brainIndex].a.toLowerCase();
+        if (!user) {alert("Type your answer first."); return;}
+
+        document.getElementById('brainResult').style.display = "block";
+        document.getElementById('brainAnswer').textContent = brainQuestions[brainIndex].a;
+        document.getElementById('brainExplain').textContent = brainQuestions[brainIndex].explain;
+
+        if (user === correct) {
+            document.getElementById('brainFeedback').textContent = "✅ Correct! Good brain.";
+            brainScore++;
+            document.getElementById('brainScore').textContent = brainScore;
+        } else {
+            document.getElementById('brainFeedback').textContent = "❌ Not correct. See the answer below and learn.";
+        }
+    }
+
+    function nextBrain() {
+        brainIndex = (brainIndex + 1) % brainQuestions.length;
+        loadBrain();
+    }
+    function prevBrain() {
+        brainIndex = (brainIndex - 1 + brainQuestions.length) % brainQuestions.length;
+        loadBrain();
+    }
+</script>
+
+<body>
+    <div class="grid"></div>
+    <div class="wrap">
+        <header
+            style="display: flex;align-items: center;justify-content: space-between;gap: 20px;width: 100%; box-sizing: border-box;padding: 8px 10px">
+
+            <div style="display:flex;align-items:center;gap:5px;flex-shrink: 0;">
+
+            </div>
+            <div style="display:flex; align-items:center; gap: 10px; flex:1; min-width:2;">
+                <img src="IMG-20261205-WA4001.jpg"
+                    style=" width:49px; height:49px; border-radius:15px; object-fit:cover;flex-shrink: 0;">
+
+                <div class="logo" style="white-space: nowrap;font-weight: 800; align-items: center;"> JEN - X <span>STEM
+                        AI GH </span></div>
+
+
+
+                <div style="display: flex;align-items: center;gap: 5px;margin-left: auto;flex-shrink:0 ;">
+
+                    <button onclick="openPopup('authPopup')">Sign up</button>
+                    <button onclick="openPopup('authPopup')">Log In</button>
+
+
+
+
+
+
+
+                </div>
+        </header>
+
+
+        <main>
+            <div id="sidebar">
+                <button id="backBtn" onclick="goMaster()">← Back
+                </button>
+                <button class="icon-btn" onclick="openPopup('settingsPopup')">⚙️</button>
+
+                <div class="mini active" id="mini-master" onclick="goMaster()">MASTER<small>All STEM</small></div>
+                <div class="mini" id="mini-Science" onclick="openSubject('Science')">SCIENCE<small>Bio • Chem</small>
+                </div>
+                <div class="mini" id="mini-Tech" onclick="openSubject('Tech')">TECH<small>Code • IT</small></div>
+                <div class="mini" id="mini-Eng" onclick="openSubject('Eng')">ENG<small>Physics • Design</small></div>
+                <div class="mini" id="mini-Maths" onclick="openSubject('Maths')">MATHS<small>Calc • Stats</small></div>
+
+                <!-- SIDEBAR - BRAIN BUTTON ONLY -->
+                <button onclick="openBrainTeaser()"
+                    style="width:100%; padding:12px; border-radius:10px; background:#1a1a1a; color:white; border:1px solid #333; text-align:left; font-size:15px; font-weight:700; cursor:pointer;">
+                    Brain• <span style="font-size:11px; color:#00c853; font-weight:400;">
+                    </span>
+                </button>
+
+                <!-- BRAIN TEASER POPUP -->
+                <div id="brainTeaserPopup"
+                    style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:999; align-items:center; justify-content:center;">
+                    <div
+                        style="background:#111; color:white; width:90%; max-width:450px; border-radius:16px; padding:18px; box-sizing:border-box;">
+
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <h3 style="margin:0;"> Early Brain Teaser</h3>
+                            <button onclick="closeBrainTeaser()"
+                                style="background:none; border:none; color:white; font-size:20px; cursor:pointer;">✕</button>
+                        </div>
+
+                        <p id="brainTimeMsg" style="font-size:13px; color:#aaa; margin:8px 0 14px 0;"></p>
+
+                        <!-- LOCKED MESSAGE -->
+                        <div id="brainLocked" style="display:none; text-align:center; padding:20px 0;">
+                            <p style="font-size:40px; margin:0;">🔒</p>
+                            <p style="font-weight:700;">Locked for now</p>
+                            <p style="color:#aaa; font-size:14px;"> 12:00am to 5:30am<br>Don't miss the fun
+                                <br>Come back at 12am.
+                            </p>
+                        </div>
+
+                        <!-- QUESTION AREA -->
+                        <div id="brainContent" style="display:none;">
+                            <p id="brainCount" style="font-size:12px; color:#00c853; margin:0;"></p>
+                            <p id="brainQuestion" style="font-weight:700; font-size:16px; margin:10px 0;"></p>
+
+                            <input id="brainInput" type="text" placeholder="Type your answer..."
+                                style="width:100%; padding:11px; border-radius:9px; border:1px solid #444; background:#222; color:white; box-sizing:border-box;">
+                            <button onclick="checkBrain()"
+                                style="width:100%; margin-top:10px; padding:11px; border-radius:9px; background:#00c853; color:white; border:none; font-weight:700; cursor:pointer;">Check
+                                My Answer</button>
+
+                            <!-- HIDDEN ANSWER - Shows after answer -->
+                            <div id="brainResult"
+                                style="display:none; margin-top:14px; padding:12px; border-radius:10px; background:#1e2b22; border:1px solid #00c853;">
+                                <p id="brainFeedback" style="margin:0 0 6px 0; font-weight:700;"></p>
+                                <p style="margin:0; font-size:12px; color:#aaa;">Correct Answer:</p>
+                                <p id="brainAnswer" style="margin:2px 0 6px 0; font-weight:700;"></p>
+                                <p id="brainExplain" style="margin:0; font-size:14px; color:#ddd;"></p>
+                            </div>
+
+                            <div style="display:flex; gap:8px; margin-top:12px;">
+                                <button onclick="prevBrain()"
+                                    style="flex:1; padding:10px; border-radius:8px; background:#222; color:white; border:1px solid #444;">←
+                                    Back</button>
+                                <button onclick="nextBrain()"
+                                    style="flex:1; padding:10px; border-radius:8px; background:#222; color:white; border:1px solid #444;">Next
+                                    →</button>
+                            </div>
+                            <p style="text-align:center; font-size:12px; color:#666; margin:10px 0 0 0;">Score: <span
+                                    id="brainScore">0</span> / 20</p>
+                        </div>
+
+                    </div>
+                </div>
+
+
+
+            </div>
+
+            <div class="center">
+                <div class="calm" id="calmText">Learn Science 🚀 Explore
+                    Tech 💻 Build Eng 🔧 Master Maths ➗</div>
+
+                <!-- MINI BOXES ABOVE TEXTBOX -->
+                <div class="grid-boxes" id="homeBoxes">
+                    <div class="box" onclick="openSubject('Science')"><b>Science</b>
+                        <p>Biology, Chemistry, Anatomy</p>
+                    </div>
+                    <div class="box" onclick="openSubject('Tech')"><b>Tech</b>
+                        <p>Programming, Computers, IT</p>
+                    </div>
+                    <div class="box" onclick="openSubject('Eng')"><b>Eng</b>
+                        <p>Physics, Engineering, Design</p>
+                    </div>
+                    <div class="box" onclick="openSubject('Maths')"><b>Maths</b>
+                        <p>Maths, Stats, Calculations</p>
+                    </div>
+                </div>
+
+                <!-- BIG SEARCH BAR -->
+                <div class="master-box">
+                    <div class="round" onclick="speak()">🔊</div>
+                    <input id="input" placeholder="Ask anything for STEM..."
+                        onkeydown="if(event.key==='Enter')sendMsg()">
+                    <div class="round send" onclick="sendMsg()">➡️</div>
+                </div>
+                <div class="hint" id="hintText">Master runs four Ais at once, Click a box above to start chatting.</div>
+
+                <!-- CHAT ONLY SHOWS INSIDE SUBJECT, NOT ON MASTER -->
+                <div class="chat" id="chat"></div>
+            </div>
+        </main>
+
+        <!-- BOTTOM SOCIAL + SAFETY -->
+        <div class="bottom">
+            <div class="social">
+                <a href="https://wa.me/233208456850" target="_blank">💬 WhatsApp</a>
+                <a href="https://instagram.com/jahdieladjei.boateng" target="_blank">📸 Instagram</a>
+                <a href="#" onclick="openPopup('safetyPopup');return false;">🛡️ Safety</a>
+            </div>
+            <div class="safety">JEN-X STEM AI by Jahdiel - JEN-X Techologies •  <a href="#"
+                    onclick="openPopup('safetyPopup');return false;">Privacy • Report • Safety</a> • Chats save on
+                your device</div>
+        </div>
+    </div>
+
+    <div class="popup" id="authPopup">
+        <div class="card"><span class="close" onclick="closePopup('authPopup')">✕</span>
+            <h3>Welcome to JEN-X</h3>
+            <p style="font-size:13px;opacity:.7">One click</p><button
+                onclick="alert('Continue with Google - connect later')">Continue with Google</button><button
+                class="github" onclick="alert('Continue with GitHub - connect later')">Continue with GitHub</button>
+        </div>
+    </div>
+
+    <div class="popup" id="settingsPopup">
+        <div class="card"><span class="close" onclick="closePopup('settingsPopup')">✕</span>
+            <h3>Settings</h3>
+            <div class="setting-row"><span>Theme</span><button onclick="toggleTheme()">Dark / White </button></div>
+            <div class="setting-row"><span>Account</span><button>My Account</button></div>
+            <div class="setting-row"><span>Chat History</span><button
+                    onclick="alert('Saved in Local Storage')">View</button></div>
+            <div class="setting-row"><span>Local Storage</span><span>ON • <b id="storageInfo">0</b> chats</span></div>
+            <div class="setting-row"><span>Clear for: <b id="currentSubjectLabel">Master</b></span><button
+                    style="background:#ff4444;color:white" onclick="clearCurrent()">Clear</button></div>
+            <p style="font-size:11px;opacity:.6;margin-top:10px">Clearing only clears current subject. Others stay safe.
+            </p>
+        </div>
+    </div>
+
+    <div class="popup" id="safetyPopup">
+        <div class="card"><span class="close" onclick="closePopup('safetyPopup')">✕</span>
+            <h3>Safety & Privacy</h3>
+            <p style="font-size:13px;line-height:1.6;opacity:.75">JEN-X is for learning STEM. Your
+                chats save only on your device .<br><br>Need help or want to report
+                something?<br>WhatsApp: <a style="color:#8ab4ff"
+                    href="https://wa.me/233208456850">+233208456850</a><br>Instagram: <a style="color:#c4cfdd"
+                    href="https://instagram.com/jahdieladjei.boateng">@jahdieladjei.boateng</a><br><br>Be kind. No
+                sharing personal info with strangers.</p>
+        </div>
+    </div>
+
+    <script>
+        let current = 'Master';
+        let history = JSON.parse(localStorage.getItem('jenx_history') || '{}');
+        function openPopup(id) {document.getElementById(id).classList.add('show')}
+        function closePopup(id) {document.getElementById(id).classList.remove('show')}
+        function toggleTheme() {document.body.style.background = document.body.style.background === 'white' ? '#050505' : 'white'; document.body.style.color = document.body.style.color === 'black' ? 'white' : 'black';}
+        function openSubject(name) {
+            current = name;
+            document.getElementById('sidebar').classList.add('show');
+            document.getElementById('backBtn').style.display = 'block';
+            document.getElementById('homeBoxes').style.display = 'none';
+            document.getElementById('calmText').textContent = name + ' • Jen-X';
+            document.getElementById('hintText').textContent = 'You are in ' + name + '. Explore more';
+            document.getElementById('input').placeholder = 'Ask anything for ' + name + '...';
+            document.getElementById('currentSubjectLabel').textContent = name;
+            document.querySelectorAll('.mini').forEach(m => m.classList.remove('active'));
+            document.getElementById('mini-' + name).classList.add('active');
+            renderChat();
+        }
+        function goMaster() {
+            current = 'Master';
+            document.getElementById('sidebar').classList.remove('show');
+            document.getElementById('backBtn').style.display = 'none';
+            document.getElementById('homeBoxes').style.display = 'grid';
+            document.getElementById('calmText').textContent = 'Learn Science 🚀Explore Tech 💻 Build Eng 🔧 Master Maths ➗';
+            ;
+            document.getElementById('hintText').textContent = 'Master runs Four Ais at once . Click  on a box above to start chatting.';
+            document.getElementById('input').placeholder = 'Ask anything for STEM...';
+            document.getElementById('currentSubjectLabel').textContent = 'Master';
+            document.querySelectorAll('.mini').forEach(m => m.classList.remove('active'));
+            document.getElementById('mini-master').classList.add('active');
+            document.getElementById('chat').innerHTML = '';
+        }
+        function sendMsg() {
+            let inp = document.getElementById('input'); let text = inp.value.trim(); if (!text) return;
+            if (current === 'Master') {alert('Master runs Four AIs at once . Click Science, Tech, Eng or Maths above to chat.'); return;}
+            if (!history[current]) history[current] = [];
+            history[current].push({q: text, a: '[' + current + ']  ' + text + ' -  (Connect your AI API here)'});
+            localStorage.setItem('jenx_history', JSON.stringify(history)); inp.value = ''; renderChat();
+        }
+        function renderChat() {
+            let chat = document.getElementById('chat'); chat.innerHTML = '';
+            let list = history[current] || []; document.getElementById('storageInfo').textContent = list.length;
+            list.forEach(item => {let d = document.createElement('div'); d.className = 'msg'; d.textContent = 'YOU: ' + item.q + '\n\nJEN-X: ' + item.a; chat.appendChild(d);});
+        }
+        function clearCurrent() {if (confirm('Clear storage for only ' + current + '?')) {delete history[current]; localStorage.setItem('jenx_history', JSON.stringify(history)); renderChat();} }
+        function speak() {let t = document.getElementById('input').value || 'Hello, I am Jen-X STEM AI GH '; speechSynthesis.speak(new SpeechSynthesisUtterance(t));}
+        function startMic() {if (!('webkitSpeechRecognition' in window)) {alert('Mic not supported'); return;} let r = new webkitSpeechRecognition(); r.lang = 'en-US'; r.onresult = e => {document.getElementById('input').value = e.results[0][0].transcript;}; r.start();}
+    </script>
+</body>
+
+</html>
