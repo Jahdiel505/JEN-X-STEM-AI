@@ -105,7 +105,9 @@
         main {
             flex: 1;
             display: flex;
-            min-height: 0
+            min-height: 40dvh;
+            flex-direction: column;
+            padding-bottom: 0;
         }
 
         #sidebar {
@@ -284,14 +286,15 @@
         }
 
         .social {
-            display:flex;
+            display: flex;
             gap: 10px;
-            flex-wrap:wrap;
+            flex-wrap: wrap;
             justify-content: center
         }
 
         .social a {
             text-decoration: none;
+            position: relative;
             color: white;
             border: 1px solid #f5f0f0;
             background: #0a0a0a;
@@ -299,8 +302,10 @@
             border-radius: 999px;
             font-size: 12px;
             display: flex;
-            gap: 7px;
-            align-items: center
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-top: 20px;
         }
 
         .social a:hover {
@@ -417,67 +422,67 @@
 <script>
     // MANY BRAIN TEASERS - 20 QUESTIONS
     const brainQuestions = [
-        {q: "21. What is 12 x 12?", a: "144", explain: "12 x 12 = 144."},
-        {q: "22. What is 100 - 37?", a: "63", explain: "100 - 37 = 63."},
-        {q: "23. What is 5 squared?", a: "25", explain: "5 x 5 = 25."},
-        {q: "24. What is 10% of 500?", a: "50", explain: "500 / 10 = 50."},
-        {q: "25. If x + 5 = 12, what is x?", a: "7", explain: "12 - 5 = 7."},
-        {q: "26. What is the next prime after 7?", a: "11", explain: "Prime numbers: 2,3,5,7,11..."},
-        {q: "27. What is 2 to the power of 5?", a: "32", explain: "2x2x2x2x2 = 32."},
-        {q: "28. How many degrees in a triangle?", a: "180", explain: "All triangles add to 180 degrees."},
-        {q: "29. What is 3/4 as a decimal?", a: "0.75", explain: "3 divided by 4 = 0.75."},
-        {q: "30. What is the LCM of 4 and 6?", a: "12", explain: "Multiples of 4: 4,8,12. Multiples of 6: 6,12."},
-        {q: "31. What is the HCF of 12 and 18?", a: "6", explain: "Biggest number that divides both is 6."},
-        {q: "32. Solve: 2x = 20. What is x?", a: "10", explain: "20 / 2 = 10."},
-        {q: "33. What is 15 x 4?", a: "60", explain: "15 x 4 = 60."},
-        {q: "34. What is the area of a square with side 9cm?", a: "81", explain: "Area = side x side = 9 x 9 = 81."},
-        {q: "35. What is 1/2 + 1/4?", a: "0.75", explain: "1/2 = 2/4, + 1/4 = 3/4 = 0.75."},
-        {q: "36. What is 1000 / 8?", a: "125", explain: "8 x 125 = 1000."},
-        {q: "37. If a car travels 120km in 2 hours, what is speed?", a: "60", explain: "120 / 2 = 60 km/h."},
-        {q: "38. What is the cube root of 27?", a: "3", explain: "3 x 3 x 3 = 27."},
-        {q: "39. What is 25% of 80?", a: "20", explain: "80 / 4 = 20."},
-        {q: "40. What is 9 x 9 - 1?", a: "80", explain: "81 - 1 = 80."},
-        {q: "41. What is the value of pi to 2 decimal places?", a: "3.14", explain: "Pi = 3.14159..., to 2 places = 3.14."},
-        {q: "42. How many sides does a pentagon have?", a: "5", explain: "Penta = 5."},
-        {q: "43. What is 0.5 x 0.5?", a: "0.25", explain: "1/2 x 1/2 = 1/4 = 0.25."},
-        {q: "44. If y = 3x and x = 4, what is y?", a: "12", explain: "3 x 4 = 12."},
-        {q: "45. What is 200 - 99?", a: "101", explain: "200 - 99 = 101."},
-        {q: "46. What is the perimeter of a rectangle 5cm by 3cm?", a: "16", explain: "2 x (5+3) = 16."},
-        {q: "47. What is 7 factorial? 7! = 7x6x5x4x3x2x1", a: "5040", explain: "7! = 5040."},
-        {q: "48. What is the mean of 2, 4, 6, 8?", a: "5", explain: "(2+4+6+8)=20 / 4 = 5."},
-        {q: "49. What is 1/3 of 90?", a: "30", explain: "90 / 3 = 30."},
-        {q: "50. What is 18 / 0.5?", a: "36", explain: "Dividing by 0.5 doubles it."},
-        {q: "51. What is the chemical symbol for Gold?", a: "Au", explain: "Au comes from Latin Aurum."},
-        {q: "52. What is the chemical symbol for Oxygen?", a: "O", explain: "Oxygen = O."},
-        {q: "53. What is H2SO4 commonly called?", a: "Sulphuric acid", explain: "H2SO4 is sulphuric acid."},
-        {q: "54. What planet is closest to the Sun?", a: "Mercury", explain: "Order: Mercury, Venus, Earth, Mars..."},
-        {q: "55. What force pulls us to Earth?", a: "Gravity", explain: "Gravity pulls objects down."},
-        {q: "56. What is the boiling point of water at sea level?", a: "100", explain: "Water boils at 100 degrees Celsius."},
-        {q: "57. What is the freezing point of water?", a: "0", explain: "Water freezes at 0 degrees Celsius."},
-        {q: "58. How many legs does a spider have?", a: "8", explain: "Spiders have 8 legs."},
-        {q: "59. What is the powerhouse of the cell?", a: "Mitochondria", explain: "Mitochondria makes energy."},
-        {q: "60. What gas do humans breathe out?", a: "Carbon dioxide", explain: "We breathe in oxygen, breathe out CO2."},
-        {q: "61. What is the largest planet?", a: "Jupiter", explain: "Jupiter is the biggest planet."},
-        {q: "1. I am a number. Multiply me by 3 and add 6, you get 21. What am I?", a: "5", explain: "3 x 5 = 15, 15 + 6 = 21."},
-        {q: "2. What comes next: 2, 4, 8, 16, ___ ?", a: "32", explain: "Each number doubles. 16 x 2 = 32."},
-        {q: "3. A farmer has 10 sheep. All but 7 die. How many are left?", a: "7", explain: "All but 7 die means 7 are still alive."},
-        {q: "4. What is 15% of 200?", a: "30", explain: "10% is 20, 5% is 10, total 30."},
-        {q: "5. If a train goes 60km in 1 hour, how far in 2.5 hours?", a: "150", explain: "60 x 2.5 = 150km."},
-        {q: "6. What is the chemical symbol for water?", a: "H2O", explain: "H2O = 2 Hydrogen + 1 Oxygen."},
-        {q: "7. Which planet is called the Red Planet?", a: "Mars", explain: "Mars looks red because of iron dust."},
-        {q: "8. How many sides does a hexagon have?", a: "6", explain: "Hexa = 6. Hexagon has 6 sides."},
-        {q: "9. What is the square root of 144?", a: "12", explain: "12 x 12 = 144."},
-        {q: "10. If you have 3 apples and you take away 2, how many do you have?", a: "2", explain: "You took 2, so YOU have 2. Trick question."},
-        {q: "11. What gas do plants take in for photosynthesis?", a: "Carbon dioxide", explain: "Plants take CO2 and give out oxygen."},
-        {q: "12. What is 7 x 8?", a: "56", explain: "7 x 8 = 56."},
-        {q: "13. Which is heavier: 1kg of iron or 1kg of cotton?", a: "Same", explain: "Both are 1kg, so same weight."},
-        {q: "14. What comes next: 1, 1, 2, 3, 5, 8, ___ ?", a: "13", explain: "Add last two: 5 + 8 = 13. Fibonacci."},
-        {q: "15. If today is Wednesday, what day will it be in 10 days?", a: "Saturday", explain: "7 days = Wednesday again, +3 days = Saturday."},
-        {q: "16. What is the largest organ in the human body?", a: "Skin", explain: "Skin is the largest organ."},
-        {q: "17. How many minutes are in 2.5 hours?", a: "150", explain: "2 hours = 120, 0.5 hour = 30, total 150."},
-        {q: "18. A book costs GH₵10 and a pen costs GH₵2 less than the book. How much is the pen?", a: "8", explain: "10 - 2 = 8."},
-        {q: "19. What is the opposite of 'ancient'?", a: "Modern", explain: "Ancient = very old, Modern = new."},
-        {q: "20. You are in a race and you pass the person in 2nd place. What place are you now?", a: "2nd", explain: "You take their place. You are now 2nd, not 1st."}
+        { q: "21. What is 12 x 12?", a: "144", explain: "12 x 12 = 144." },
+        { q: "22. What is 100 - 37?", a: "63", explain: "100 - 37 = 63." },
+        { q: "23. What is 5 squared?", a: "25", explain: "5 x 5 = 25." },
+        { q: "24. What is 10% of 500?", a: "50", explain: "500 / 10 = 50." },
+        { q: "25. If x + 5 = 12, what is x?", a: "7", explain: "12 - 5 = 7." },
+        { q: "26. What is the next prime after 7?", a: "11", explain: "Prime numbers: 2,3,5,7,11..." },
+        { q: "27. What is 2 to the power of 5?", a: "32", explain: "2x2x2x2x2 = 32." },
+        { q: "28. How many degrees in a triangle?", a: "180", explain: "All triangles add to 180 degrees." },
+        { q: "29. What is 3/4 as a decimal?", a: "0.75", explain: "3 divided by 4 = 0.75." },
+        { q: "30. What is the LCM of 4 and 6?", a: "12", explain: "Multiples of 4: 4,8,12. Multiples of 6: 6,12." },
+        { q: "31. What is the HCF of 12 and 18?", a: "6", explain: "Biggest number that divides both is 6." },
+        { q: "32. Solve: 2x = 20. What is x?", a: "10", explain: "20 / 2 = 10." },
+        { q: "33. What is 15 x 4?", a: "60", explain: "15 x 4 = 60." },
+        { q: "34. What is the area of a square with side 9cm?", a: "81", explain: "Area = side x side = 9 x 9 = 81." },
+        { q: "35. What is 1/2 + 1/4?", a: "0.75", explain: "1/2 = 2/4, + 1/4 = 3/4 = 0.75." },
+        { q: "36. What is 1000 / 8?", a: "125", explain: "8 x 125 = 1000." },
+        { q: "37. If a car travels 120km in 2 hours, what is speed?", a: "60", explain: "120 / 2 = 60 km/h." },
+        { q: "38. What is the cube root of 27?", a: "3", explain: "3 x 3 x 3 = 27." },
+        { q: "39. What is 25% of 80?", a: "20", explain: "80 / 4 = 20." },
+        { q: "40. What is 9 x 9 - 1?", a: "80", explain: "81 - 1 = 80." },
+        { q: "41. What is the value of pi to 2 decimal places?", a: "3.14", explain: "Pi = 3.14159..., to 2 places = 3.14." },
+        { q: "42. How many sides does a pentagon have?", a: "5", explain: "Penta = 5." },
+        { q: "43. What is 0.5 x 0.5?", a: "0.25", explain: "1/2 x 1/2 = 1/4 = 0.25." },
+        { q: "44. If y = 3x and x = 4, what is y?", a: "12", explain: "3 x 4 = 12." },
+        { q: "45. What is 200 - 99?", a: "101", explain: "200 - 99 = 101." },
+        { q: "46. What is the perimeter of a rectangle 5cm by 3cm?", a: "16", explain: "2 x (5+3) = 16." },
+        { q: "47. What is 7 factorial? 7! = 7x6x5x4x3x2x1", a: "5040", explain: "7! = 5040." },
+        { q: "48. What is the mean of 2, 4, 6, 8?", a: "5", explain: "(2+4+6+8)=20 / 4 = 5." },
+        { q: "49. What is 1/3 of 90?", a: "30", explain: "90 / 3 = 30." },
+        { q: "50. What is 18 / 0.5?", a: "36", explain: "Dividing by 0.5 doubles it." },
+        { q: "51. What is the chemical symbol for Gold?", a: "Au", explain: "Au comes from Latin Aurum." },
+        { q: "52. What is the chemical symbol for Oxygen?", a: "O", explain: "Oxygen = O." },
+        { q: "53. What is H2SO4 commonly called?", a: "Sulphuric acid", explain: "H2SO4 is sulphuric acid." },
+        { q: "54. What planet is closest to the Sun?", a: "Mercury", explain: "Order: Mercury, Venus, Earth, Mars..." },
+        { q: "55. What force pulls us to Earth?", a: "Gravity", explain: "Gravity pulls objects down." },
+        { q: "56. What is the boiling point of water at sea level?", a: "100", explain: "Water boils at 100 degrees Celsius." },
+        { q: "57. What is the freezing point of water?", a: "0", explain: "Water freezes at 0 degrees Celsius." },
+        { q: "58. How many legs does a spider have?", a: "8", explain: "Spiders have 8 legs." },
+        { q: "59. What is the powerhouse of the cell?", a: "Mitochondria", explain: "Mitochondria makes energy." },
+        { q: "60. What gas do humans breathe out?", a: "Carbon dioxide", explain: "We breathe in oxygen, breathe out CO2." },
+        { q: "61. What is the largest planet?", a: "Jupiter", explain: "Jupiter is the biggest planet." },
+        { q: "1. I am a number. Multiply me by 3 and add 6, you get 21. What am I?", a: "5", explain: "3 x 5 = 15, 15 + 6 = 21." },
+        { q: "2. What comes next: 2, 4, 8, 16, ___ ?", a: "32", explain: "Each number doubles. 16 x 2 = 32." },
+        { q: "3. A farmer has 10 sheep. All but 7 die. How many are left?", a: "7", explain: "All but 7 die means 7 are still alive." },
+        { q: "4. What is 15% of 200?", a: "30", explain: "10% is 20, 5% is 10, total 30." },
+        { q: "5. If a train goes 60km in 1 hour, how far in 2.5 hours?", a: "150", explain: "60 x 2.5 = 150km." },
+        { q: "6. What is the chemical symbol for water?", a: "H2O", explain: "H2O = 2 Hydrogen + 1 Oxygen." },
+        { q: "7. Which planet is called the Red Planet?", a: "Mars", explain: "Mars looks red because of iron dust." },
+        { q: "8. How many sides does a hexagon have?", a: "6", explain: "Hexa = 6. Hexagon has 6 sides." },
+        { q: "9. What is the square root of 144?", a: "12", explain: "12 x 12 = 144." },
+        { q: "10. If you have 3 apples and you take away 2, how many do you have?", a: "2", explain: "You took 2, so YOU have 2. Trick question." },
+        { q: "11. What gas do plants take in for photosynthesis?", a: "Carbon dioxide", explain: "Plants take CO2 and give out oxygen." },
+        { q: "12. What is 7 x 8?", a: "56", explain: "7 x 8 = 56." },
+        { q: "13. Which is heavier: 1kg of iron or 1kg of cotton?", a: "Same", explain: "Both are 1kg, so same weight." },
+        { q: "14. What comes next: 1, 1, 2, 3, 5, 8, ___ ?", a: "13", explain: "Add last two: 5 + 8 = 13. Fibonacci." },
+        { q: "15. If today is Wednesday, what day will it be in 10 days?", a: "Saturday", explain: "7 days = Wednesday again, +3 days = Saturday." },
+        { q: "16. What is the largest organ in the human body?", a: "Skin", explain: "Skin is the largest organ." },
+        { q: "17. How many minutes are in 2.5 hours?", a: "150", explain: "2 hours = 120, 0.5 hour = 30, total 150." },
+        { q: "18. A book costs GH₵10 and a pen costs GH₵2 less than the book. How much is the pen?", a: "8", explain: "10 - 2 = 8." },
+        { q: "19. What is the opposite of 'ancient'?", a: "Modern", explain: "Ancient = very old, Modern = new." },
+        { q: "20. You are in a race and you pass the person in 2nd place. What place are you now?", a: "2nd", explain: "You take their place. You are now 2nd, not 1st." }
 
 
     ];
@@ -520,7 +525,7 @@
     function checkBrain() {
         const user = document.getElementById('brainInput').value.trim().toLowerCase();
         const correct = brainQuestions[brainIndex].a.toLowerCase();
-        if (!user) {alert("Type your answer first."); return;}
+        if (!user) { alert("Type your answer first."); return; }
 
         document.getElementById('brainResult').style.display = "block";
         document.getElementById('brainAnswer').textContent = brainQuestions[brainIndex].a;
@@ -701,7 +706,7 @@
                 <a href="https://instagram.com/jahdieladjei.boateng" target="_blank">📸 Instagram</a>
                 <a href="#" onclick="openPopup('safetyPopup');return false;">🛡️ Safety</a>
             </div>
-            <div class="safety">JEN-X STEM AI by Jahdiel - JEN-X Techologies •  <a href="#"
+            <div class="safety">JEN-X STEM AI by Jahdiel - JEN-X Techologies • <a href="#"
                     onclick="openPopup('safetyPopup');return false;">Privacy • Report • Safety</a> • Chats save on
                 your device</div>
         </div>
@@ -746,9 +751,9 @@
     <script>
         let current = 'Master';
         let history = JSON.parse(localStorage.getItem('jenx_history') || '{}');
-        function openPopup(id) {document.getElementById(id).classList.add('show')}
-        function closePopup(id) {document.getElementById(id).classList.remove('show')}
-        function toggleTheme() {document.body.style.background = document.body.style.background === 'white' ? '#050505' : 'white'; document.body.style.color = document.body.style.color === 'black' ? 'white' : 'black';}
+        function openPopup(id) { document.getElementById(id).classList.add('show') }
+        function closePopup(id) { document.getElementById(id).classList.remove('show') }
+        function toggleTheme() { document.body.style.background = document.body.style.background === 'white' ? '#050505' : 'white'; document.body.style.color = document.body.style.color === 'black' ? 'white' : 'black'; }
         function openSubject(name) {
             current = name;
             document.getElementById('sidebar').classList.add('show');
@@ -775,22 +780,46 @@
             document.querySelectorAll('.mini').forEach(m => m.classList.remove('active'));
             document.getElementById('mini-master').classList.add('active');
             document.getElementById('chat').innerHTML = '';
+
+
+
+            // 1. Your variables first
+            const chatBox = document.getElementById("chatBox");
+            const input = document.getElementById("input");
+
+            // 2. Then askAI function
+            async function askAI(question) {
+                const response = await fetch("/.netlify/functions/chat", {
+                    method: "POST",
+                    body: JSON.stringify({ message: question })
+                });
+                const data = await response.json();
+                return data.reply;
+            }
+
+            // 3. Then your send button code that uses askAI
+            async function sendMessage() {
+                const question = input.value;
+                const reply = await askAI(question);
+                // show reply
+            }
+
         }
         function sendMsg() {
             let inp = document.getElementById('input'); let text = inp.value.trim(); if (!text) return;
-            if (current === 'Master') {alert('Master runs Four AIs at once . Click Science, Tech, Eng or Maths above to chat.'); return;}
+            if (current === 'Master') { alert('Master runs Four AIs at once . Click Science, Tech, Eng or Maths above to chat.'); return; }
             if (!history[current]) history[current] = [];
-            history[current].push({q: text, a: '[' + current + ']  ' + text + ' -  (Connect your AI API here)'});
+            history[current].push({ q: text, a: '[' + current + ']  ' + text + ' -  (updating site)' });
             localStorage.setItem('jenx_history', JSON.stringify(history)); inp.value = ''; renderChat();
         }
         function renderChat() {
             let chat = document.getElementById('chat'); chat.innerHTML = '';
             let list = history[current] || []; document.getElementById('storageInfo').textContent = list.length;
-            list.forEach(item => {let d = document.createElement('div'); d.className = 'msg'; d.textContent = 'YOU: ' + item.q + '\n\nJEN-X: ' + item.a; chat.appendChild(d);});
+            list.forEach(item => { let d = document.createElement('div'); d.className = 'msg'; d.textContent = 'YOU: ' + item.q + '\n\nJEN-X: ' + item.a; chat.appendChild(d); });
         }
-        function clearCurrent() {if (confirm('Clear storage for only ' + current + '?')) {delete history[current]; localStorage.setItem('jenx_history', JSON.stringify(history)); renderChat();} }
-        function speak() {let t = document.getElementById('input').value || 'Hello, I am Jen-X STEM AI GH '; speechSynthesis.speak(new SpeechSynthesisUtterance(t));}
-        function startMic() {if (!('webkitSpeechRecognition' in window)) {alert('Mic not supported'); return;} let r = new webkitSpeechRecognition(); r.lang = 'en-US'; r.onresult = e => {document.getElementById('input').value = e.results[0][0].transcript;}; r.start();}
+        function clearCurrent() { if (confirm('Clear storage for only ' + current + '?')) { delete history[current]; localStorage.setItem('jenx_history', JSON.stringify(history)); renderChat(); } }
+        function speak() { let t = document.getElementById('input').value || 'Hello, I am Jen-X STEM AI GH '; speechSynthesis.speak(new SpeechSynthesisUtterance(t)); }
+        function startMic() { if (!('webkitSpeechRecognition' in window)) { alert('Mic not supported'); return; } let r = new webkitSpeechRecognition(); r.lang = 'en-US'; r.onresult = e => { document.getElementById('input').value = e.results[0][0].transcript; }; r.start(); }
     </script>
 </body>
 
