@@ -106,7 +106,7 @@
             flex: 1;
             display: flex;
             min-height: 40dvh;
-            flex-direction: column;
+            flex-direction: row;
             padding-bottom: 0;
         }
 
@@ -160,7 +160,7 @@
 
         .calm {
             font-size: 13px;
-            opacity: .6;
+            opacity: .5;
             margin-bottom: 20px;
             text-align: center
         }
@@ -208,7 +208,7 @@
             align-items: center;
             padding: 8px 10px;
             gap: 8px;
-            min-height: 62px
+            min-height: 64px
         }
 
         .master-box input {
@@ -302,10 +302,10 @@
             border-radius: 999px;
             font-size: 12px;
             display: flex;
-            gap: 10px;
+            gap: 7px;
             flex-wrap: wrap;
             align-items: center;
-            margin-top: 20px;
+            margin-top: 10px;
         }
 
         .social a:hover {
@@ -687,7 +687,6 @@
 
                 <!-- BIG SEARCH BAR -->
                 <div class="master-box">
-                    <div class="round" onclick="speak()">🔊</div>
                     <input id="input" placeholder="Ask anything for STEM..."
                         onkeydown="if(event.key==='Enter')sendMsg()">
                     <div class="round send" onclick="sendMsg()">➡️</div>
@@ -781,6 +780,14 @@
             document.getElementById('mini-master').classList.add('active');
             document.getElementById('chat').innerHTML = '';
 
+             function sendMsg() {
+            let inp = document.getElementById('input'); let text = inp.value.trim(); if (!text) return;
+            if (current === 'Master') { alert('Master runs Four AIs at once . Click Science, Tech, Eng or Maths above to chat.'); return; }
+            if (!history[current]) history[current] = [];
+       
+            localStorage.setItem('jenx_history', JSON.stringify(history)); inp.value = ''; renderChat();
+             }
+
 
 
             // 1. Your variables first
@@ -805,13 +812,8 @@
             }
 
         }
-        function sendMsg() {
-            let inp = document.getElementById('input'); let text = inp.value.trim(); if (!text) return;
-            if (current === 'Master') { alert('Master runs Four AIs at once . Click Science, Tech, Eng or Maths above to chat.'); return; }
-            if (!history[current]) history[current] = [];
-            history[current].push({ q: text, a: '[' + current + ']  ' + text + ' -  (updating site)' });
-            localStorage.setItem('jenx_history', JSON.stringify(history)); inp.value = ''; renderChat();
-        }
+       
+        
         function renderChat() {
             let chat = document.getElementById('chat'); chat.innerHTML = '';
             let list = history[current] || []; document.getElementById('storageInfo').textContent = list.length;
