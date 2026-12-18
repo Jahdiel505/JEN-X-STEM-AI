@@ -780,14 +780,6 @@
             document.getElementById('mini-master').classList.add('active');
             document.getElementById('chat').innerHTML = '';
 
-             function sendMsg() {
-            let inp = document.getElementById('input'); let text = inp.value.trim(); if (!text) return;
-            if (current === 'Master') { alert('Master runs Four AIs at once . Click Science, Tech, Eng or Maths above to chat.'); return; }
-            if (!history[current]) history[current] = [];
-       
-            localStorage.setItem('jenx_history', JSON.stringify(history)); inp.value = ''; renderChat();
-             }
-
 
 
             // 1. Your variables first
@@ -810,10 +802,16 @@
                 const reply = await askAI(question);
                 // show reply
             }
+function sendMsg() {
+            let inp = document.getElementById('input'); let text = inp.value.trim(); if (!text) return;
+            if (current === 'Master') { alert('Master runs Four AIs at once . Click Science, Tech, Eng or Maths above to chat.'); return; }
+            if (!history[current]) history[current] = [];
 
+            localStorage.setItem('jenx_history', JSON.stringify(history)); inp.value = ''; renderChat();
+             }
         }
-       
-        
+       ', JSON.stringify(history)); inp.value = ''; renderChat();
+        }
         function renderChat() {
             let chat = document.getElementById('chat'); chat.innerHTML = '';
             let list = history[current] || []; document.getElementById('storageInfo').textContent = list.length;
