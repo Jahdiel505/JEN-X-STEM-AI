@@ -1186,7 +1186,7 @@
             catch (error) { return { subject: payload.subject, error: error.message }; }
           }));
           const successful = specialistResults.filter(result => result.reply);
-          if (!successful.length) throw new Error("All four specialists failed. Check the Netlify function and Gemini API key.");
+          if (!successful.length) throw new Error("");
           setStatus("Four specialist responses received. Combining their findings…");
           const synthesisPrompt = "A student asked: " + question + "\n\n" + specialistResults.map(result =>
             result.subject + " specialist:\n" + (result.reply || ("Unavailable: " + result.error))
