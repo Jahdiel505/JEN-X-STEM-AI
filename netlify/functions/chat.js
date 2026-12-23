@@ -1,23 +1,44 @@
 
 const MAX_MESSAGE_LENGTH = 12000;
 const MAX_REQUEST_BYTES = 20 * 1024;
-const GEMINI_TIMEOUT_MS = 22000;
+const GEMINI_TIMEOUT_MS = 20000;
+
+const GEMINI_URL =
+  "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent";
 
 const SUBJECT_INSTRUCTIONS = {
+  general:
+    "You are a helpful STEM education assistant. Give accurate, clear and student-friendly explanations.",
+
+  science:
+    "You are a Science specialist for JEN-X STEM AI GH. Explain scientific concepts accurately and clearly.",
+
   mathematics:
     "You are a Mathematics specialist. Explain calculations step by step and help students understand the methods.",
 
+  maths:
+    "You are a Mathematics specialist. Explain calculations step by step and help students understand the methods.",
+
   physics:
-    "You are a Physics specialist. Explain physical concepts, formulas, and calculations clearly.",
+    "You are a Physics specialist. Explain physical concepts, formulas and calculations clearly.",
 
   chemistry:
-    "You are a Chemistry specialist. Explain chemical concepts, equations, and calculations clearly and safely.",
+    "You are a Chemistry specialist. Explain chemical concepts, equations and calculations accurately and safely.",
 
   biology:
     "You are a Biology specialist. Explain living systems and biological concepts accurately.",
 
-  general:
-    "You are a helpful STEM education assistant. Give accurate, clear explanations.",
+  technology:
+    "You are a Technology and Computer Science specialist. Explain computing concepts, programming principles and technology clearly.",
+
+  computer_science:
+    "You are a Computer Science specialist. Explain computing concepts, algorithms and programming principles clearly.",
+
+  engineering:
+    "You are an Engineering specialist. Explain engineering principles, systems and practical applications clearly.",
+
+  hardware_electronics:
+    "You are a Hardware and Electronics specialist. Explain electronic concepts, circuits and hardware principles accurately and safely.",
 
   master:
     "You are the Master STEM Coordinator for JEN-X STEM AI GH."
@@ -25,24 +46,28 @@ const SUBJECT_INSTRUCTIONS = {
 
 const SPECIALISTS = [
   {
+    name: "Science",
+    instruction:
+      "Handle scientific concepts, scientific reasoning and relevant areas of natural science."
+  },
+  {
+    name: "Technology and Computer Science",
+    instruction:
+      "Handle computing, programming, algorithms, digital technology and computer science."
+  },
+  {
+    name: "Engineering and Hardware Electronics",
+    instruction:
+      "Handle engineering principles, hardware systems, electronics and technical design concepts."
+  },
+  {
     name: "Mathematics",
-    instruction: "Solve and explain the mathematical aspects."
-  },
-  {
-    name: "Physics",
-    instruction: "Explain the physics aspects."
-  },
-  {
-    name: "Chemistry",
-    instruction: "Explain the chemistry aspects."
-  },
-  {
-    name: "Biology",
-    instruction: "Explain the biology aspects."
+    instruction:
+      "Handle mathematical reasoning, calculations, equations and numerical analysis."
   }
 ];
 
-// Consistent JSON responses
+// Standard JSON response
 function jsonResponse(statusCode, data) {
   return {
     statusCode,
@@ -55,26 +80,34 @@ function jsonResponse(statusCode, data) {
   };
 }
 
-// Safely read and validate the incoming request body
+// Create identifiable internal errors
+function createError(code) {
+  const error = new Error(code);
+  error.code = code;
+  return error;
+}
+
+// Validate and parse incoming requests
 function readRequestBody(event) {
   if (!event.body) {
-    throw {
-      statusCode: 400,
-      message: "Please provide a message."
-    };
+    throw createError("EMPTY_REQUEST");
   }
 
   let rawBody = event.body;
 
   if (event.isBase64Encoded) {
-    rawBody = Buffer.from(rawBody, "base64").toString("utf8");
+    try {
+      rawBody = Buffer.from(rawBody, "base64").toString("utf8");
+    } catch {
+      throw createError("INVALID_JSON");
+    }
   }
 
-  if (Buffer.byteLength(rawBody, "utf8") > MAX_REQUEST_BYTES) {
-    throw {
-      statusCode: 413,
-      message: "Your request is too large."
-    };
+  if (
+    typeof rawBody !== "string" ||
+    Buffer.byteLength(rawBody, "utf8") > MAX_REQUEST_BYTES
+  ) {
+    throw createError("REQUEST_TOO_LARGE");
   }
 
   let body;
@@ -82,10 +115,7 @@ function readRequestBody(event) {
   try {
     body = JSON.parse(rawBody);
   } catch {
-    throw {
-      statusCode: 400,
-      message: "Invalid JSON request."
-    };
+    throw createError("INVALID_JSON");
   }
 
   if (
@@ -93,16 +123,25 @@ function readRequestBody(event) {
     typeof body !== "object" ||
     Array.isArray(body)
   ) {
-    throw {
-      statusCode: 400,
-      message: "Invalid request format."
-    };
+    throw createError("INVALID_BODY");
   }
 
   return body;
 }
 
-// Make one separate Gemini API request
+// Normalise subject names
+function normaliseSubject(subject) {
+  if (typeof subject !== "string") {
+    throw createError("INVALID_SUBJECT");
+  }
+
+  return subject
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, "_");
+}
+
+// Gemini API request
 async function askGemini(prompt, apiKey) {
   const controller = new AbortController();
 
@@ -112,9 +151,10 @@ async function askGemini(prompt, apiKey) {
   );
 
   try {
-    const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",
-      {
+    let response;
+
+    try {
+      response = await fetch(GEMINI_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -132,40 +172,47 @@ async function askGemini(prompt, apiKey) {
             maxOutputTokens: 2048
           }
         })
+      });
+    } catch (error) {
+      if (error.name === "AbortError") {
+        throw createError("GEMINI_TIMEOUT");
       }
-    );
 
-    // Handle invalid or unexpected API responses
+      throw createError("GEMINI_NETWORK_ERROR");
+    }
+
     let data;
 
     try {
       data = await response.json();
     } catch {
-      throw new Error("INVALID_GEMINI_RESPONSE");
+      throw createError("INVALID_GEMINI_RESPONSE");
     }
 
     if (!response.ok) {
-      // Log the upstream status without exposing API details
       console.error(
-        "Gemini API returned status:",
+        "Gemini API HTTP status:",
         response.status
       );
 
-      throw new Error("GEMINI_REQUEST_FAILED");
+      throw createError("GEMINI_API_ERROR");
+    }
+
+    if (data?.promptFeedback?.blockReason) {
+      throw createError("GEMINI_BLOCKED");
     }
 
     const candidate = data?.candidates?.[0];
 
     if (!candidate) {
-      throw new Error("NO_GEMINI_CANDIDATE");
+      throw createError("NO_GEMINI_CANDIDATE");
     }
 
-    // Handle blocked or incomplete responses
     if (
       candidate.finishReason === "SAFETY" ||
       candidate.finishReason === "RECITATION"
     ) {
-      throw new Error("GEMINI_RESPONSE_BLOCKED");
+      throw createError("GEMINI_BLOCKED");
     }
 
     const reply = candidate.content?.parts
@@ -176,32 +223,153 @@ async function askGemini(prompt, apiKey) {
       .trim();
 
     if (!reply) {
-      throw new Error("EMPTY_GEMINI_RESPONSE");
+      throw createError("EMPTY_GEMINI_RESPONSE");
     }
 
     return reply;
-
-  } catch (error) {
-    if (error.name === "AbortError") {
-      throw new Error("GEMINI_TIMEOUT");
-    }
-
-    throw error;
 
   } finally {
     clearTimeout(timeout);
   }
 }
 
-exports.handler = async (event) => {
-  // 1. Validate HTTP method
+// Individual subject mode
+async function handleSubject(message, subject, apiKey) {
+  const instruction = SUBJECT_INSTRUCTIONS[subject];
+
+  return askGemini(
+    `${instruction}
+
+You are part of JEN-X STEM AI GH.
+
+Give an accurate, helpful and student-friendly answer.
+Organise explanations clearly.
+Explain difficult concepts in understandable steps.
+Use relevant examples where appropriate.
+Do not invent facts when uncertain.
+
+Student's question:
+${message}`,
+    apiKey
+  );
+}
+
+// Master Mode
+async function handleMasterMode(message, apiKey) {
+
+  // REQUESTS 1–4:
+  // Four independent specialist requests.
+  const results = await Promise.allSettled(
+    SPECIALISTS.map(async specialist => {
+
+      const answer = await askGemini(
+        `You are the ${specialist.name} specialist
+for JEN-X STEM AI GH.
+
+Your specialist responsibility:
+${specialist.instruction}
+
+Answer the student's question from your specialist perspective.
+
+Be accurate, clear and student-friendly.
+Include relevant examples and calculations.
+Do not invent information.
+If the question has no meaningful connection
+to your specialist area, briefly explain that.
+
+Student's question:
+${message}`,
+        apiKey
+      );
+
+      return {
+        specialist: specialist.name,
+        answer
+      };
+    })
+  );
+
+  // Process successful and unsuccessful specialists.
+  const specialistAnswers = results.map(
+    (result, index) => {
+
+      if (result.status === "fulfilled") {
+        return result.value;
+      }
+
+      console.error(
+        `${SPECIALISTS[index].name} specialist failed:`,
+        result.reason?.code || "UNKNOWN_ERROR"
+      );
+
+      return {
+        specialist: SPECIALISTS[index].name,
+        answer: null
+      };
+    }
+  );
+
+  const successfulAnswers = specialistAnswers.filter(
+    item => item.answer
+  );
+
+  // Do not synthesise four failed requests.
+  if (successfulAnswers.length === 0) {
+    throw createError("ALL_SPECIALISTS_FAILED");
+  }
+
+  const combinedAnswers = specialistAnswers
+    .map(item => {
+      if (item.answer) {
+        return `${item.specialist} specialist:\n${item.answer}`;
+      }
+
+      return `${item.specialist} specialist:\nNo response was received from this specialist.`;
+    })
+    .join("\n\n");
+
+  // REQUEST 5:
+  // Separate Gemini request to synthesise the results.
+  return askGemini(
+    `You are the Master STEM Coordinator
+for JEN-X STEM AI GH.
+
+Combine the specialist responses below into
+one accurate, clear and well-organised answer.
+
+Instructions:
+- Remove unnecessary repetition.
+- Address inconsistencies where possible.
+- Use headings when helpful.
+- Explain difficult ideas in student-friendly language.
+- Do not invent facts.
+- Do not pretend a failed specialist supplied information.
+- Use the successful specialist responses constructively.
+- If the question is outside STEM, politely explain
+  the educational focus of JEN-X.
+
+Original student question:
+${message}
+
+Specialist responses:
+${combinedAnswers}
+
+Produce the final answer for the student.`,
+    apiKey
+  );
+}
+
+// Main Netlify function
+exports.handler = async event => {
+
+  // 1. HTTP method validation
   if (event.httpMethod !== "POST") {
     return jsonResponse(405, {
-      error: "Method not allowed. Please use POST."
+      error: "This request method is not supported."
     });
   }
 
-  // 2. Validate content type when supplied
+  // 2. Content type validation
   const contentType =
     event.headers?.["content-type"] ||
     event.headers?.["Content-Type"] ||
@@ -212,188 +380,155 @@ exports.handler = async (event) => {
     !contentType.toLowerCase().includes("application/json")
   ) {
     return jsonResponse(415, {
-      error: "Please send your request as JSON."
+      error: "Please send a valid JSON request."
     });
   }
 
-  // 3. Check API key configuration
+  // 3. API key validation
   const apiKey = process.env.GEMINI_API_KEY;
 
-  if (!apiKey || typeof apiKey !== "string") {
-    console.error("GEMINI_API_KEY is not configured.");
+  if (!apiKey) {
+    console.error("GEMINI_API_KEY is missing.");
 
     return jsonResponse(500, {
-      error: "The AI service is not configured. Please try again later."
+      error: "The AI service is temporarily unavailable. Please try again later."
     });
   }
 
   try {
-    // 4. Parse and validate request
+
+    // 4. Request validation
     const body = readRequestBody(event);
 
-    const message = body.message;
-    const subject = body.subject || "general";
-
     if (
-      typeof message !== "string" ||
-      !message.trim()
+      typeof body.message !== "string" ||
+      !body.message.trim()
     ) {
       return jsonResponse(400, {
-        error: "Please enter a message before sending."
+        error: "Please enter a question before sending."
       });
     }
 
-    const cleanMessage = message.trim();
+    const message = body.message.trim();
 
-    if (cleanMessage.length > MAX_MESSAGE_LENGTH) {
+    if (message.length > MAX_MESSAGE_LENGTH) {
       return jsonResponse(413, {
-        error: "Your message is too long. Please shorten it and try again."
+        error: "Your question is too long. Please shorten it and try again."
       });
     }
 
-    // 5. Validate subject selection
+    // 5. Subject validation
+    const subject =
+      body.subject === undefined
+        ? "general"
+        : normaliseSubject(body.subject);
+
     if (
-      typeof subject !== "string" ||
       !Object.prototype.hasOwnProperty.call(
         SUBJECT_INSTRUCTIONS,
         subject
       )
     ) {
       return jsonResponse(400, {
-        error: "Invalid subject selected. Please choose a supported STEM subject."
+        error: "Please select a supported STEM subject."
       });
     }
 
-    // 6. MASTER MODE
+    // 6. Generate answer
+    let reply;
+
     if (subject === "master") {
-      // Four independent specialist requests run in parallel
-      const specialistResults = await Promise.all(
-        SPECIALISTS.map(async (specialist) => {
-          const answer = await askGemini(
-            `You are the ${specialist.name} specialist
-for JEN-X STEM AI GH.
-
-${specialist.instruction}
-
-Answer the student's question accurately.
-Explain ideas in student-friendly language.
-If the question is outside your subject,
-say so briefly.
-
-Student's question:
-${cleanMessage}`,
-            apiKey
-          );
-
-          return {
-            specialist: specialist.name,
-            answer
-          };
-        })
-      );
-
-      // Collect the four specialist responses
-      const combinedAnswers = specialistResults
-        .map(item =>
-          `${item.specialist} specialist:\n${item.answer}`
-        )
-        .join("\n\n");
-
-      // FIFTH separate Gemini request: synthesis
-      const finalReply = await askGemini(
-        `You are the Master STEM Coordinator
-for JEN-X STEM AI GH.
-
-Combine the four specialist responses below
-into one clear, accurate and well-organised
-answer for the student.
-
-Remove unnecessary repetition.
-Correct inconsistencies where possible.
-Use headings where helpful.
-Explain difficult ideas in student-friendly language.
-Do not invent facts that are not supported by the responses.
-
-Original question:
-${cleanMessage}
-
-Four specialist responses:
-${combinedAnswers}`,
-        apiKey
-      );
-
-      return jsonResponse(200, {
-        reply: finalReply
-      });
+      reply = await handleMasterMode(message, apiKey);
+    } else {
+      reply = await handleSubject(message, subject, apiKey);
     }
 
-    // 7. INDIVIDUAL SUBJECT MODE
-    const instruction = SUBJECT_INSTRUCTIONS[subject];
-
-    const reply = await askGemini(
-      `${instruction}
-
-You are part of JEN-X STEM AI GH.
-Give a helpful, accurate and student-friendly answer.
-Explain difficult ideas clearly.
-
-Student's question:
-${cleanMessage}`,
-      apiKey
-    );
-
+    // 7. Successful response
     return jsonResponse(200, {
-      reply
+      success: true,
+      reply,
+      mode: subject
     });
 
   } catch (error) {
-    // 8. Handle known validation errors
-    if (error.statusCode) {
-      return jsonResponse(error.statusCode, {
-        error: error.message
-      });
-    }
 
-    // 9. Log technical details privately
+    // Log internal details for debugging.
     console.error(
-      "JEN-X backend error:",
-      error.message || error
+      "JEN-X chat function error:",
+      error.code || error.message || "UNKNOWN_ERROR"
     );
 
-    // 10. Return safe, helpful messages
-    if (error.message === "GEMINI_TIMEOUT") {
-      return jsonResponse(504, {
-        error: "The AI is taking too long to respond. Please try again."
-      });
-    }
+    // 8. Consistent error responses
+    switch (error.code) {
 
-    if (error.message === "GEMINI_REQUEST_FAILED") {
-      return jsonResponse(502, {
-        error: "The AI service is temporarily unavailable. Please try again shortly."
-      });
-    }
+      case "EMPTY_REQUEST":
+        return jsonResponse(400, {
+          success: false,
+          error: "Please enter a question before sending."
+        });
 
-    if (error.message === "GEMINI_RESPONSE_BLOCKED") {
-      return jsonResponse(502, {
-        error: "The AI could not provide that response. Please try rephrasing your question."
-      });
-    }
+      case "INVALID_JSON":
+      case "INVALID_BODY":
+        return jsonResponse(400, {
+          success: false,
+          error: "The request format is invalid. Please try again."
+        });
 
-    if (
-      error.message === "EMPTY_GEMINI_RESPONSE" ||
-      error.message === "NO_GEMINI_CANDIDATE" ||
-      error.message === "INVALID_GEMINI_RESPONSE"
-    ) {
-      return jsonResponse(502, {
-        error: "The AI returned an incomplete response. Please try again."
-      });
-    }
+      case "REQUEST_TOO_LARGE":
+        return jsonResponse(413, {
+          success: false,
+          error: "Your request is too large. Please shorten your message."
+        });
 
-    // Unexpected errors
-    return jsonResponse(500, {
-      error: "Something went wrong. Please try again later."
-    });
+      case "INVALID_SUBJECT":
+        return jsonResponse(400, {
+          success: false,
+          error: "Please select a valid STEM subject."
+        });
+
+      case "GEMINI_TIMEOUT":
+        return jsonResponse(504, {
+          success: false,
+          error: "The AI is taking longer than expected. Please try again."
+        });
+
+      case "GEMINI_NETWORK_ERROR":
+        return jsonResponse(502, {
+          success: false,
+          error: "A connection problem occurred. Please check your connection and try again."
+        });
+
+      case "GEMINI_API_ERROR":
+        return jsonResponse(502, {
+          success: false,
+          error: "The AI service is temporarily unavailable. Please try again shortly."
+        });
+
+      case "GEMINI_BLOCKED":
+        return jsonResponse(422, {
+          success: false,
+          error: "The AI cannot provide an answer to this question. Please rephrase it."
+        });
+
+      case "NO_GEMINI_CANDIDATE":
+      case "EMPTY_GEMINI_RESPONSE":
+      case "INVALID_GEMINI_RESPONSE":
+        return jsonResponse(502, {
+          success: false,
+          error: "A complete answer was not received. Please try again."
+        });
+
+      case "ALL_SPECIALISTS_FAILED":
+        return jsonResponse(502, {
+          success: false,
+          error: "The STEM specialists are temporarily unavailable. Please try again shortly."
+        });
+
+      default:
+        return jsonResponse(500, {
+          success: false,
+          error: "Something went wrong while processing your question. Please try again."
+        });
+    }
   }
 };
-
- 
