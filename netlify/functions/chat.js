@@ -1,90 +1,72 @@
-// JEN-X STEM AI GH - Netlify Function
+// JEN-X backend. Put this file at: netlify/functions/chat.
 
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+
+// The prompts live here so visitors cannot change what your AI is told to do.
+const PROMPTS = {
+  Science: "You are the JEN-X Science specialist. Focus on biology, chemistry, anatomy and scientific reasoning. Explain accurately at an accessible level.",
+  Tech: "You are the JEN-X Technology specialist. Focus on programming, computers, IT, software and digital systems. Give safe, practical explanations and code when useful.",
+  Eng: "You are the JEN-X Engineering specialist. Focus on physics, engineering principles, design and problem solving. Show assumptions and units.",
+  Maths: "You are the JEN-X Mathematics specialist. Focus on mathematics, statistics and calculations. Show clear step-by-step working and check results."
+};
+const SYNTHESIS = "You are JEN-X, a STEM tutor. Combine the specialist answers into one clear and accurate answer.";
+const COMMON = " Your users are students. Keep content age-appropriate and safe. Write in plain text without Markdown.";
+
+const send = (statusCode, body) => ({
+  statusCode,
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body)
+});
 
 exports.handler = async (event) => {
-  const headers = {
-    "Content-Type": "application/json",
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Headers": "Content-Type",
-    "Access-Control-Allow-Methods": "POST, OPTIONS"
-  };
+  if (event.httpMethod !== "POST") return send(405, { error: "Use POST." });
+  if (!process.env.GEMINI_API_KEY) return send(500, { error: "GEMINI_API_KEY is not set on the server." });
 
-  if (event.httpMethod === "OPTIONS") {
-    return { statusCode: 200, headers, body: "" };
-  }
+  let input;
+  try { input = JSON.parse(event.body || "{}"); }
+  catch { return send(400, { error: "Invalid request." }); }
 
-  if (event.httpMethod !== "POST") {
-    return {
-      statusCode: 405,
-      headers,
-      body: JSON.stringify({ reply: "Method not allowed" })
-    };
-  }
+  const { action, subject, message } = input || {};
+  const synthesize = action === "synthesize";
+  const prompt = synthesize ? SYNTHESIS : PROMPTS[subject];
+  const limit = synthesize ? 40000 : 2000;
+
+  if (!prompt) return send(400, { error: "Unknown subject." });
+  if (typeof message !== "string" || !message.trim()) return send(400, { error: "Type a question first." });
+  if (message.length > limit) return send(400, { error: "That question is too long." });
 
   try {
-    const body = JSON.parse(event.body || "{}");
-    const message = body.message;
-
-    if (!message) {
-      return {
-        statusCode: 400,
-        headers,
-        body: JSON.stringify({ reply: "No message sent" })
-      };
-    }
-
-    const apiKey = process.env.GEMINI_API_KEY;
-
-    if (!apiKey) {
-      return {
-        statusCode: 500,
-        headers,
-        body: JSON.stringify({ reply: "GEMINI_API_KEY is missing in Netlify" })
-      };
-    }
-
     const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + apiKey,
+      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": process.env.GEMINI_API_KEY
+        },
         body: JSON.stringify({
-          contents: [
-            {
-              parts: [{ text: message }]
-            }
-          ]
+          systemInstruction: { parts: [{ text: prompt + COMMON }] },
+          contents: [{ role: "user", parts: [{ text: message }] }],
+          generationConfig: { thinkingConfig: { thinkingLevel: "low" } }
         })
       }
     );
-
     const data = await response.json();
-
     if (!response.ok) {
-      return {
-        statusCode: response.status,
-        headers,
-        body: JSON.stringify({
-          reply: "Gemini API error: " + JSON.stringify(data)
-        })
-      };
+      console.error("Gemini error", response.status, data.error?.message);
+      const error = response.status === 429
+        ? "JEN-X is busy. Wait a minute and try again."
+        : `The AI service returned an error (${response.status}).`;
+      return send(response.status, { error });
     }
-
-    const reply =
-      data.candidates?.[0]?.content?.parts?.[0]?.text ||
-      "No reply from Gemini";
-
-    return {
-      statusCode: 200,
-      headers,
-      body: JSON.stringify({ reply })
-    };
-
+    const reply = (data.candidates?.[0]?.content?.parts || [])
+      .filter(part => !part.thought)
+      .map(part => part.text || "")
+      .join("")
+      .trim();
+    return reply ? send(200, { reply }) : send(502, { error: "The AI returned an empty answer." });
   } catch (error) {
-    return {
-      statusCode: 500,
-      headers,
-      body: JSON.stringify({ reply: "Server error: " + error.message })
-    };
+    console.error(error);
+    return send(502, { error: "Could not reach the AI service." });
   }
 };
