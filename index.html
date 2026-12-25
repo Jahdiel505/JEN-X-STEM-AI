@@ -1157,11 +1157,20 @@
       document.getElementById("storageInfo").textContent = total;
     }
 
-    async function callBackend(payload) {
-      const response = await fetch(API_ENDPOINT, {
+    const API_ENDPOINT = "/.netlify/functions/chat";
+
+async function callBackend(payload) {
+  const response = await fetch(API_ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+      
+  
+   
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
+  });
       });
       let data;
       try { data = await response.json(); }
