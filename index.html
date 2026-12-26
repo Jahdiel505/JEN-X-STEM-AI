@@ -1097,7 +1097,7 @@
       const el = document.getElementById("status");
       if (el) { el.textContent = message; el.style.color = isError ? "#ff8f8f" : "#9ab6e8"; }
     }
-    function openPopup(id) { document.getElementById(id)?.classList.add("show"); }
+    function openPopup(id) { if (id === "settingsPopup") showMastersLeft(); document.getElementById(id)?.classList.add("show"); }
     function closePopup(id) { document.getElementById(id)?.classList.remove("show"); }
     function showAuthNotice() { alert("Sign-in is not connected yet. Add an authentication provider (such as Netlify Identity or Firebase) before enabling Google/GitHub login."); }
     function showAccountNotice() { alert("Account management will be available after authentication is configured. Chats currently stay in this browser."); }
@@ -1170,10 +1170,32 @@
       if (typeof data.reply !== "string" || !data.reply.trim()) throw new Error("The AI returned an empty answer.");
       return data.reply;
     }
+    // Master limit: 5 answered questions per day, counted in this browser.
+    const MASTER_LIMIT = 5;
+    function mastersUsed() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("jenx_master") || "{}");
+        return saved.day === new Date().toDateString() ? Number(saved.used) || 0 : 0;
+      } catch { return 0; }
+    }
+    function showMastersLeft() {
+      document.getElementById("masterLimitInfo").textContent = Math.max(0, MASTER_LIMIT - mastersUsed());
+    }
+    function countMaster() {
+      try {
+        localStorage.setItem("jenx_master", JSON.stringify({ day: new Date().toDateString(), used: mastersUsed() + 1 }));
+      } catch { }
+      showMastersLeft();
+    }
     async function sendMsg() {
       const input = document.getElementById("input");
       const question = input.value.trim();
       if (!question || sending) return;
+      if (current === "Master" && mastersUsed() >= MASTER_LIMIT) {
+        showMastersLeft();
+        setStatus("You've used all 5 Master questions today. Try a subject box, or come back tomorrow.", true);
+        return;
+      }
       sending = true;
       input.disabled = true;
       document.querySelectorAll(".round.send").forEach(b => b.style.opacity = ".5");
@@ -1200,6 +1222,7 @@
         } else {
           answer = await callBackend({ action: "specialist", subject: current, message: question, systemInstruction: SUBJECTS[current] });
         }
+        if (current === "Master") countMaster();
         history[current] = history[current] || [];
         history[current].push({ q: question, a: answer, at: new Date().toISOString() });
         saveHistory();
