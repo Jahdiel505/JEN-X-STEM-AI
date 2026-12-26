@@ -1201,24 +1201,14 @@
       document.querySelectorAll(".round.send").forEach(b => b.style.opacity = ".5");
       addMessage("user", question);
       input.value = "";
-      setStatus(current === "Master" ? "Asking four specialists…" : "Thinking…");
+      setStatus(current === "Master" ? "Covering all four subjects…" : "Thinking…");
       let answer = "";
       try {
         if (current === "Master") {
-          const specialistPayloads = MASTER_SPECIALISTS.map(subject => ({
-            action: "specialist", subject, message: question, systemInstruction: SUBJECTS[subject]
-          }));
-          const specialistResults = await Promise.all(specialistPayloads.map(async payload => {
-            try { return { subject: payload.subject, reply: await callBackend(payload) }; }
-            catch (error) { return { subject: payload.subject, error: error.message }; }
-          }));
-          const successful = specialistResults.filter(result => result.reply);
-          if (!successful.length) throw new Error(specialistResults[0].error);
-          setStatus("Four specialist responses received. Combining their findings…");
-          const synthesisPrompt = "A student asked: " + question + "\n\n" + specialistResults.map(result =>
-            result.subject + " specialist:\n" + (result.reply || ("Unavailable: " + result.error))
-          ).join("\n\n") + "\n\nCombine the available specialist responses into one clear, accurate, coherent answer. Resolve disagreements where possible, mention uncertainty or missing specialist input, avoid repetition, and explain step by step when useful.";
-          answer = await callBackend({ action: "synthesize", message: synthesisPrompt });
+          // Two requests only: one for all four views, one to check and combine them.
+          const draft = await callBackend({ action: "synthesize", message: "A student asked: " + question + "\n\nAnswer briefly from each of these viewpoints where relevant: Science, Technology, Engineering and Mathematics. Label each one." });
+          setStatus("Checking and combining the answer…");
+          answer = await callBackend({ action: "synthesize", message: "A student asked: " + question + "\n\nDraft answers:\n" + draft + "\n\nCheck the facts and calculations, then combine them into one clear answer without repetition." });
         } else {
           answer = await callBackend({ action: "specialist", subject: current, message: question, systemInstruction: SUBJECTS[current] });
         }
