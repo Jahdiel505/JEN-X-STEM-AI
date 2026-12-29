@@ -1099,7 +1099,7 @@
     }
     function openPopup(id) { if (id === "settingsPopup") showMastersLeft(); document.getElementById(id)?.classList.add("show"); }
     function closePopup(id) { document.getElementById(id)?.classList.remove("show"); }
-    function showAuthNotice() { alert("Sign-in is not connected yet. Add an authentication provider (such as Netlify Identity or Firebase) before enabling Google/GitHub login."); }
+    function showAuthNotice() { alert("Sign-in is not connected yet. An authentication provider will be provided soon to  enable Google/GitHub login."); }
     function showAccountNotice() { alert("Account management will be available after authentication is configured. Chats currently stay in this browser."); }
     function toggleTheme() { document.body.classList.toggle("light"); localStorage.setItem("jenx_theme", document.body.classList.contains("light") ? "light" : "dark"); }
 
